@@ -1,0 +1,761 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Favorite Picker</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+:root {
+    --bg: #f5f3ef;
+    --card: #ffffff;
+    --text: #252525;
+    --muted: #ba7b91;
+    --accent: #b0134a;
+    --accent-light: #fa2f65;
+    --border: #e8d5db;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    padding: 28px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.logo span {
+    color: var(--accent);
+}
+
+.header-info {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+main {
+    max-width: 950px;
+    margin: 65px auto;
+    padding: 0 22px;
+}
+
+.section-label {
+    color: var(--accent);
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 13px;
+}
+
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 48px);
+    margin: 0 0 12px;
+}
+
+.subtitle {
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.progress-area {
+    margin-bottom: 30px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.progress-bar {
+    height: 5px;
+    background: #e6e0d8;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width .3s;
+}
+
+.comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.person-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    min-height: 230px;
+    padding: 35px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.person-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 30px #5c463018;
+}
+
+.person-card .number {
+    color: var(--accent);
+    font-size: 12px;
+    margin-bottom: 20px;
+    font-weight: 700;
+}
+
+.person-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(21px, 3vw, 30px);
+    margin: 0 0 22px;
+    overflow-wrap: anywhere;
+}
+
+.choose {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.or {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 25px 0;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 35px;
+    flex-wrap: wrap;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 23px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.primary {
+    background: var(--accent);
+    color: white;
+}
+
+.primary:hover {
+    background: #fa2f65;
+}
+
+.secondary {
+    background: white;
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+button:hover {
+    opacity: .85;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 25px;
+    margin-top: 55px;
+}
+
+.panel h3 {
+    font-family: 'Playfair Display', serif;
+    margin: 0 0 15px;
+    font-size: 21px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.8;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: var(--accent);
+}
+
+.panel p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.result {
+    display: none;
+}
+
+.result-list {
+    list-style: none;
+    padding: 0;
+    margin: 25px 0;
+}
+
+.result-list li {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 17px;
+    border-bottom: 1px solid var(--border);
+}
+
+.position {
+    color: var(--accent);
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    width: 35px;
+}
+
+.person-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.first-place {
+    background: var(--accent-light);
+    border-radius: 9px;
+}
+
+.notice {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 20px;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 20px;
+    }
+
+    main {
+        margin: 40px auto;
+    }
+
+    .comparison {
+        gap: 10px;
+    }
+
+    .person-card {
+        min-height: 190px;
+        padding: 20px 10px;
+    }
+
+    .person-card h2 {
+        font-size: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">tcheca<span>.</span>picker</div>
+</header>
+
+<main>
+
+<section id="pickerSection">
+
+    <div class="section-label">grupo tcheca corp.</div>
+
+    <h1>Quem é seu favorito?</h1>
+
+    <p class="subtitle">
+        Proibido colocar o kael em último
+    </p>
+
+    <div class="progress-area">
+        <div class="progress-info">
+            <span id="peopleText"></span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <div id="game">
+
+        <div class="comparison">
+
+            <div class="person-card" id="leftCard"
+                 onclick="choose(0)">
+                <div class="number">OPÇÃO 1</div>
+                <h2 id="leftName">Pessoa A</h2>
+                <div class="choose">ESCOLHER ESSA</div>
+            </div>
+
+            <div class="person-card" id="rightCard"
+                 onclick="choose(1)">
+                <div class="number">OPÇÃO 2</div>
+                <h2 id="rightName">Pessoa B</h2>
+                <div class="choose">ESCOLHER ESSA</div>
+            </div>
+
+        </div>
+
+        <div class="or">— OU —</div>
+
+        <div class="actions">
+            <button class="secondary" onclick="resetGame()">
+                Reiniciar ranking
+            </button>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="result" id="resultSection">
+
+    <div class="section-label">Ranking completo</div>
+
+    <h1>Seus favoritos</h1>
+
+    <p class="subtitle">
+        Em ordem decrescente.
+    </p>
+
+    <ol class="result-list" id="resultList"></ol>
+
+    <div class="actions">
+        <button class="primary" onclick="copyRanking()">
+            Copiar ranking
+        </button>
+
+        <button class="secondary" onclick="resetGame()">
+            Refazer
+        </button>
+    </div>
+
+</section>
+
+<div class="panel">
+
+    <h3>Editar participantes</h3>
+
+    <p>
+        Todos os nomes que estão no ranking. Dá pra editar, se quiser tirar alguém da sua lista (tipo você mesmo! mas pode se colocar no ranking também tá tudo bem).
+    </p>
+
+    <textarea id="namesInput"></textarea>
+
+    <div class="actions">
+        <button class="primary" onclick="updateNames()">
+            Salvar nomes e começar
+        </button>
+    </div>
+
+    <p class="notice">
+        Amo vocês <3
+    </p>
+
+</div>
+
+</main>
+
+<script>
+
+// =====================================
+// 1. PARTICIPANTS
+// Replace these names with your own.
+// =====================================
+
+const defaultNames = [
+    "Ana Júlia",
+    "Ali",
+    "Bianca",
+    "Eiki",
+    "Eri",
+    "Fanbas",
+    "Juju",
+    "Kael",
+    "Lay",
+    "Lia",
+    "Liz",
+    "Naju",
+    "Nicole",
+    "Pepino",
+    "Peter",
+    "Rikki",
+    "Susuku",
+    "Vick",
+    "Waly"
+];
+
+// =====================================
+// 2. GAME STATE
+// =====================================
+
+let participants = [];
+let ranking = [];
+let remaining = [];
+let currentPerson = null;
+
+let low = 0;
+let high = 0;
+let middle = 0;
+
+let comparisons = 0;
+
+// =====================================
+// 3. SAVE AND LOAD
+// =====================================
+
+function saveGame() {
+    localStorage.setItem("favoritePicker", JSON.stringify({
+        participants,
+        ranking,
+        remaining,
+        currentPerson,
+        low,
+        high,
+        middle,
+        comparisons
+    }));
+}
+
+function loadGame() {
+    const saved = localStorage.getItem("favoritePicker");
+
+    if (saved) {
+        try {
+            const data = JSON.parse(saved);
+
+            if (Array.isArray(data.participants) &&
+                Array.isArray(data.ranking) &&
+                Array.isArray(data.remaining)) {
+
+                participants = data.participants;
+                ranking = data.ranking;
+                remaining = data.remaining;
+                currentPerson = data.currentPerson;
+                low = data.low;
+                high = data.high;
+                middle = data.middle;
+                comparisons = data.comparisons || 0;
+
+                return true;
+            }
+        } catch (e) {
+            console.error("Não foi possível carregar.", e);
+        }
+    }
+
+    return false;
+}
+
+// =====================================
+// 4. START GAME
+// =====================================
+
+function startGame(names) {
+
+    participants = [...names];
+    ranking = [];
+    remaining = [...names];
+
+    // Shuffle participants
+    for (let i = remaining.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remaining[i], remaining[j]] =
+            [remaining[j], remaining[i]];
+    }
+
+    comparisons = 0;
+    currentPerson = null;
+
+    document.getElementById("pickerSection").style.display = "block";
+    document.getElementById("resultSection").style.display = "none";
+
+    if (remaining.length === 0) {
+        alert("Adicione mais gente!");
+        return;
+    }
+
+    // First person automatically enters the ranking
+    ranking.push(remaining.shift());
+
+    if (remaining.length === 0) {
+        showResults();
+        return;
+    }
+
+    nextPerson();
+}
+
+// =====================================
+// 5. INSERTION SORT
+// =====================================
+
+function nextPerson() {
+
+    if (remaining.length === 0) {
+        showResults();
+        return;
+    }
+
+    currentPerson = remaining.shift();
+
+    low = 0;
+    high = ranking.length;
+
+    nextComparison();
+}
+
+function nextComparison() {
+
+    if (low >= high) {
+
+        ranking.splice(low, 0, currentPerson);
+
+        saveGame();
+
+        if (remaining.length === 0) {
+            showResults();
+        } else {
+            nextPerson();
+        }
+
+        return;
+    }
+
+    middle = Math.floor((low + high) / 2);
+
+    document.getElementById("leftName").textContent =
+        currentPerson;
+
+    document.getElementById("rightName").textContent =
+        ranking[middle];
+
+    updateProgress();
+    saveGame();
+}
+
+// =====================================
+// 6. CHOOSE FAVORITE
+// =====================================
+
+function choose(option) {
+
+    comparisons++;
+
+    if (option === 0) {
+
+        // Current person is preferred
+        high = middle;
+
+    } else {
+
+        // Existing person is preferred
+        low = middle + 1;
+
+    }
+
+    nextComparison();
+}
+
+// =====================================
+// 7. PROGRESS
+// =====================================
+
+function updateProgress() {
+
+    const total = participants.length;
+
+    const completed = ranking.length - 1;
+
+    const percentage = total > 1
+        ? (completed / (total - 1)) * 100
+        : 100;
+
+    document.getElementById("progressFill").style.width =
+        percentage + "%";
+
+    document.getElementById("progressText").textContent =
+        comparisons + " comparisons made";
+
+    document.getElementById("peopleText").textContent =
+        ranking.length + " / " + total + " ranked";
+}
+
+// =====================================
+// 8. FINAL RESULTS
+// =====================================
+
+function showResults() {
+
+    document.getElementById("pickerSection").style.display = "none";
+    document.getElementById("resultSection").style.display = "block";
+
+    const list = document.getElementById("resultList");
+
+    list.innerHTML = "";
+
+    ranking.forEach((person, index) => {
+
+        const li = document.createElement("li");
+
+        if (index === 0) {
+            li.classList.add("first-place");
+        }
+
+        const position = document.createElement("span");
+        position.className = "position";
+        position.textContent = "#" + (index + 1);
+
+        const name = document.createElement("span");
+        name.className = "person-name";
+        name.textContent = person;
+
+        li.appendChild(position);
+        li.appendChild(name);
+
+        list.appendChild(li);
+
+    });
+
+    localStorage.removeItem("favoritePicker");
+}
+
+// =====================================
+// 9. COPY RANKING
+// =====================================
+
+function copyRanking() {
+
+    const text = ranking.map((person, index) =>
+        (index + 1) + ". " + person
+    ).join("\n");
+
+    navigator.clipboard.writeText(text)
+        .then(() => alert("Ranking copiado!"))
+        .catch(() => alert("Erro."));
+}
+
+// =====================================
+// 10. EDIT PARTICIPANTS
+// =====================================
+
+function updateNames() {
+
+    const names = document.getElementById("namesInput")
+        .value
+        .split("\n")
+        .map(name => name.trim())
+        .filter(name => name.length > 0);
+
+    const uniqueNames = [...new Set(names)];
+
+    if (uniqueNames.length < 2) {
+        alert("Adiciona mais gente!");
+        return;
+    }
+
+    localStorage.removeItem("favoritePicker");
+
+    startGame(uniqueNames);
+}
+
+// =====================================
+// 11. RESTART
+// =====================================
+
+function resetGame() {
+
+    if (!confirm("Reiniciar ranking?.")) {
+        return;
+    }
+
+    localStorage.removeItem("favoritePicker");
+
+    startGame(participants);
+}
+
+// =====================================
+// 12. INITIALIZATION
+// =====================================
+
+document.getElementById("namesInput").value =
+    defaultNames.join("\n");
+
+if (loadGame()) {
+
+    document.getElementById("namesInput").value =
+        participants.join("\n");
+
+    if (remaining.length === 0 && currentPerson === null) {
+        showResults();
+    } else {
+        document.getElementById("pickerSection").style.display = "block";
+        document.getElementById("resultSection").style.display = "none";
+
+        if (currentPerson !== null) {
+            nextComparison();
+        } else {
+            nextPerson();
+        }
+    }
+
+} else {
+    startGame(defaultNames);
+}
+
+</script>
+
+</body>
+</html>
